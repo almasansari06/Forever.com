@@ -30,29 +30,13 @@ const PlaceOrder = () => {
             const nameParts = (userData.name || '').split(' ');
             const savedCountryCode = addr.countryCode || '+1';
             const savedPhone = (userData.phone || '').replace(/\D/g, '');
-            const phoneWithoutCountry = (() => {
-                if (!userData.phone) return '';
-                const explicitCode = (addr.countryCode || '').replace(/\D/g, '');
-                const phoneDigits = userData.phone.replace(/\D/g, '');
-                if (explicitCode && phoneDigits.startsWith(explicitCode)) {
-                    return phoneDigits.slice(explicitCode.length);
-                }
-                const matchedCountry = countryCodes.find((country) => {
-                    const codeDigits = country.code.replace(/\D/g, '');
-                    return codeDigits && phoneDigits.startsWith(codeDigits);
-                });
-                if (matchedCountry) {
-                    return phoneDigits.slice(matchedCountry.code.replace(/\D/g, '').length);
-                }
-                return phoneDigits;
-            })();
 
             setFormData((prev) => ({
                 ...prev,
                 firstName: nameParts[0] || prev.firstName,
                 lastName: nameParts.slice(1).join(' ') || prev.lastName,
                 email: userData.email || prev.email,
-                phone: phoneWithoutCountry || prev.phone,
+                phone: savedPhone || prev.phone,
                 street: addr.street || addr.line1 || prev.street,
                 city: addr.city || prev.city,
                 state: addr.state || prev.state,
@@ -281,15 +265,26 @@ const PlaceOrder = () => {
                         )}
                     </div>
 
-                    <input 
-                        required 
-                        onChange={onChangeHandler} 
-                        name='phone' 
-                        value={formData.phone} 
-                        placeholder={t.phoneNumber} 
-                        className='flex-1 border border-gray-300 rounded py-1.5 px-3.5 w-full' 
-                        type="text" 
-                    />
+                    <div className='flex flex-1 gap-2 min-w-0'>
+                        <input
+                            required
+                            onChange={onChangeHandler}
+                            name='phone'
+                            value={formData.phone}
+                            placeholder={t.phoneNumber}
+                            className='flex-1 min-w-0 border border-gray-300 rounded py-1.5 px-3.5'
+                            type="text"
+                        />
+                        {formData.phone && (
+                            <button
+                                type='button'
+                                onClick={() => setFormData((prev) => ({ ...prev, phone: '' }))}
+                                className='border border-gray-300 rounded px-3 text-sm hover:bg-gray-100 transition-colors'
+                            >
+                                {t.replacePhoneNumber}
+                            </button>
+                        )}
+                    </div>
                 </div>
             </div>
 

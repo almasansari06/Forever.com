@@ -71,7 +71,8 @@ const CancelledOrders = ({ token }) => {
           </div>
           <div className='flex flex-col gap-2'>
             <p className='text-sm'>Cancelled By: <strong className='capitalize'>{c.cancelledBy}</strong></p>
-            {c.cancellationReason && <p>Reason: {c.cancellationReason}</p>}
+            {c.cancelledMessage && <p>Message to customer: {c.cancelledMessage}</p>}
+            {c.cancellationReason && <p>Customer reason: {c.cancellationReason}</p>}
             <p className='text-sm'>Date: {new Date(c.cancelledAt).toLocaleString()}</p>
             <p className='font-bold'>Amount: ${c.amount}</p>
             <button onClick={() => deleteHandler(c._id)} className='mt-2 bg-red-600 text-white px-3 py-1 rounded'>Delete Permanently</button>

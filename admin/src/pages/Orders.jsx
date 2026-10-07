@@ -10,6 +10,9 @@ import Pagination from '../components/Pagination'
 const Orders = ({ token }) => {
   const [orders, setOrders] = useState([])
   const [currentPage, setCurrentPage] = useState(1)
+  const [cancellationDialogOrderId, setCancellationDialogOrderId] = useState('')
+  const [cancellationReason, setCancellationReason] = useState('')
+  const [cancellationSubmitting, setCancellationSubmitting] = useState(false)
   const itemsPerPage = 20
   const displayStatus = (status) => status || 'Order Placed';
 
@@ -74,57 +77,38 @@ const Orders = ({ token }) => {
     }
   }
 
-  const cancelOrderHandler = async (orderId) => {
-    if (!window.confirm('Are you sure you want to cancel and remove this order?')) {
-      return;
-    }
-
-    try {
-      // ⚡ Optimistic update
-      setOrders(prev => prev.filter(o => o._id !== orderId));
-      
-      const response = await axios.post(
-        backendUrl + '/api/order/admin-cancel',
-        { orderId },
-        { headers: { token } }
-      )
-
-      if (response.data.success) {
-        toast.success('✅ Order cancelled!')
-      } else {
-        toast.error(response.data.message)
-        // ⚡ Revert on error
-        await fetchAllOrders()
-      }
-    } catch (error) {
-      console.log(error)
-      toast.error(error.message)
-      // ⚡ Revert on error
-      await fetchAllOrders()
-    }
+  const cancelOrderHandler = (orderId) => {
+    setCancellationDialogOrderId(orderId)
+    setCancellationReason('')
   }
 
   const confirmCancellationHandler = async (orderId) => {
-    if (!window.confirm('Confirm cancellation for this order?')) return;
+    const reason = cancellationReason.trim()
+    if (!reason) {
+      toast.error('Please enter a cancellation reason.')
+      return
+    }
+
+    setCancellationSubmitting(true)
     try {
-      // ⚡ Optimistic update
-      setOrders(prev => prev.filter(o => o._id !== orderId));
-      
       const response = await axios.post(
         backendUrl + '/api/order/admin-cancel',
-        { orderId },
+        { orderId, reason },
         { headers: { token } }
       );
       if (response.data.success) {
+        setOrders(prev => prev.filter(o => o._id !== orderId))
+        setCancellationDialogOrderId('')
+        setCancellationReason('')
         toast.success('✅ Order cancelled!')
       } else {
         toast.error(response.data.message);
-        // ⚡ Revert on error
-        await fetchAllOrders();
       }
     } catch (error) {
       console.log(error);
       toast.error(error.message);
+    } finally {
+      setCancellationSubmitting(false)
     }
   }
 
@@ -167,6 +151,53 @@ const Orders = ({ token }) => {
         </div>
         <span className='rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600'>Total: {orders.length}</span>
       </div>
+
+      {cancellationDialogOrderId && (
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4'>
+          <form
+            role='dialog'
+            aria-modal='true'
+            aria-labelledby='cancel-order-title'
+            onSubmit={(event) => {
+              event.preventDefault()
+              confirmCancellationHandler(cancellationDialogOrderId)
+            }}
+            className='w-full max-w-lg space-y-4 rounded-xl bg-white p-6 shadow-xl'
+          >
+            <div>
+              <h2 id='cancel-order-title' className='text-lg font-bold text-slate-900'>Cancel order</h2>
+              <p className='mt-1 text-sm text-slate-600'>Enter the cancellation reason that will be shown to the customer.</p>
+            </div>
+            <textarea
+              autoFocus
+              required
+              maxLength={500}
+              value={cancellationReason}
+              onChange={(event) => setCancellationReason(event.target.value)}
+              placeholder='Cancellation reason'
+              className='min-h-28 w-full resize-y rounded-lg border border-slate-300 p-3 text-sm outline-none focus:border-slate-500'
+            />
+            <p className='text-right text-xs text-slate-400'>{cancellationReason.length}/500</p>
+            <div className='flex justify-end gap-3'>
+              <button
+                type='button'
+                disabled={cancellationSubmitting}
+                onClick={() => setCancellationDialogOrderId('')}
+                className='rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 disabled:opacity-50'
+              >
+                Keep order
+              </button>
+              <button
+                type='submit'
+                disabled={cancellationSubmitting || !cancellationReason.trim()}
+                className='rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50'
+              >
+                {cancellationSubmitting ? 'Cancelling...' : 'Confirm cancellation'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {orders.length === 0 ? (
         <div className='rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-slate-500'>No orders found.</div>
@@ -259,7 +290,7 @@ const Orders = ({ token }) => {
                 <p className='mb-1 text-lg font-bold'>⚠️ User Requested Order Cancellation</p>
                 {order.cancellationReason && <p className='mb-3 text-sm'>Reason: {order.cancellationReason}</p>}
                 <div className='flex flex-wrap gap-3'>
-                  <button onClick={() => confirmCancellationHandler(order._id)} className='rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700'>
+                  <button onClick={() => cancelOrderHandler(order._id)} className='rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700'>
                     Confirm this order
                   </button>
                   <button onClick={() => rejectCancellationHandler(order._id)} className='rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700'>

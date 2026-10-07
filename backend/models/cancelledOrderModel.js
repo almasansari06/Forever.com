@@ -11,7 +11,8 @@ const cancelledOrderSchema = new mongoose.Schema({
     date: { type: Number, required: true },
     cancelledAt: { type: Number, required: true },
     cancelledBy: { type: String, required: true }, // 'admin' | 'user'
-    cancellationReason: { type: String, default: '' }
+    cancellationReason: { type: String, default: '' },
+    cancelledMessage: { type: String, default: '' }
 });
 
 const cancelledOrderModel = mongoose.models.cancelled_order || mongoose.model('cancelled_order', cancelledOrderSchema);

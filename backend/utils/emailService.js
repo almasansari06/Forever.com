@@ -236,11 +236,11 @@ export const sendOrderStatusEmail = async ({ to, name, order, status, customMess
 
   const html = `
     <div style="font-family: Arial, sans-serif; color: #222; line-height: 1.6;">
-      <h2 style="color: #111;">${label}</h2>
-      <p>Hi ${name || 'there'},</p>
-      <p>${label}</p>
-      <p><strong>Order ID:</strong> ${order._id || 'N/A'}</p>
-      <p><strong>Current Status:</strong> ${status || 'Updated'}</p>
+      <h2 style="color: #111;">${escapeHtml(label)}</h2>
+      <p>Hi ${escapeHtml(name || 'there')},</p>
+      <p>${escapeHtml(label)}</p>
+      <p><strong>Order ID:</strong> ${escapeHtml(order._id || 'N/A')}</p>
+      <p><strong>Current Status:</strong> ${escapeHtml(status || 'Updated')}</p>
       <p>Thank you for shopping with Forever.</p>
       <p>Regards,<br />Forever Team</p>
     </div>

@@ -476,7 +476,15 @@ const requestCancel = async (req, res) => {
 // 10. Admin confirms cancellation (move to cancelled collection and remove original)
 const adminConfirmCancel = async (req, res) => {
     try {
-        const { orderId } = req.body;
+        const { orderId, reason } = req.body;
+        const cancellationMessage = typeof reason === 'string' ? reason.trim() : '';
+        if (!cancellationMessage) {
+            return res.json({ success: false, message: 'A cancellation reason is required.' });
+        }
+        if (cancellationMessage.length > 500) {
+            return res.json({ success: false, message: 'Cancellation reason must be 500 characters or fewer.' });
+        }
+
         const order = await orderModel.findById(orderId);
         if (!order) {
             return res.json({ success: false, message: 'Order not found or already removed' });
@@ -488,9 +496,6 @@ const adminConfirmCancel = async (req, res) => {
 
         const isUserRequested = !!order.cancellationRequested;
         const cancelledBy = isUserRequested ? 'user' : 'admin';
-        const cancellationMessage = isUserRequested
-            ? 'Your order has been cancelled successfully.'
-            : 'Due to some technical issue, your order has been cancelled.';
 
         const cancelledDoc = new cancelledOrderModel({
             originalOrderId: order._id.toString(),
@@ -503,7 +508,8 @@ const adminConfirmCancel = async (req, res) => {
             date: order.date,
             cancelledAt: Date.now(),
             cancelledBy,
-            cancellationReason: order.cancellationReason || ''
+            cancellationReason: order.cancellationReason || '',
+            cancelledMessage: cancellationMessage
         });
 
         await cancelledDoc.save();
