@@ -238,7 +238,7 @@ const getProductTypes = async (req, res) => {
 
         const categoryDocs = await productCategoryModel.find({}).sort({ name: 1 });
         const productCategoriesFromProducts = await productModel.distinct('category');
-        const defaultCategories = ['Men', 'Women', 'Kids'];
+        const defaultCategories = ['Men', 'Women', 'Kids', 'Couples'];
         const categoriesFromDatabase = categoryDocs.map(item => normalizeName(item.name));
         const uniqueCategories = [...new Set([...defaultCategories, ...categoriesFromDatabase, ...productCategoriesFromProducts.map(normalizeName)])]
             .filter((value) => value && value.toLowerCase() !== 'other')
@@ -347,7 +347,7 @@ const getAllProductTypes = async () => {
 };
 
 const getAllProductCategories = async () => {
-    const defaultCategories = ['Men', 'Women', 'Kids'];
+    const defaultCategories = ['Men', 'Women', 'Kids', 'Couples'];
     const categoryDocs = await productCategoryModel.find({}).sort({ name: 1 });
     const categoriesFromDatabase = categoryDocs.map(item => item.name);
     const productCategoriesFromProducts = await productModel.distinct('category');
@@ -397,7 +397,7 @@ const updateProductCategory = async (req, res) => {
             return res.json({ success: false, message: 'Old and new category names are required.' });
         }
 
-        if (['Men', 'Women', 'Kids'].includes(trimmedName)) {
+        if (['Men', 'Women', 'Kids', 'Couples'].some((name) => name.toLowerCase() === trimmedName.toLowerCase())) {
             return res.json({ success: false, message: 'Protected categories cannot be edited.' });
         }
 
@@ -432,7 +432,7 @@ const deleteProductCategory = async (req, res) => {
             return res.json({ success: false, message: 'Category name is required.' });
         }
 
-        if (['Men', 'Women', 'Kids'].includes(trimmedName)) {
+        if (['Men', 'Women', 'Kids', 'Couples'].some((name) => name.toLowerCase() === trimmedName.toLowerCase())) {
             return res.json({ success: false, message: 'Protected categories cannot be deleted.' });
         }
 

@@ -16,7 +16,8 @@ const Collection = () => {
   const [showFilter, setShowFilter] = useState(false);
   const [filterProducts, setFilterProducts] = useState([]);
   const [productTypes, setProductTypes] = useState([]);
-  const [categories, setCategories] = useState(['Men', 'Women', 'Kids']);
+  const [categories, setCategories] = useState(['Men', 'Women', 'Kids', 'Couples']);
+  const [showCouplesAgeGate, setShowCouplesAgeGate] = useState(false);
   const [currentPage, setCurrentPage] = useState(() => Math.max(1, Number(searchParams.get('page')) || 1));
   const getItemsPerPage = () => {
     if (window.innerWidth < 768) return 20;
@@ -85,8 +86,17 @@ const Collection = () => {
 
   const toggleCategory = (e) => {
     const nextValue = String(e.target.value || '').trim();
-    if (category.includes(nextValue)) {
-      setCategory(prev => prev.filter(item => item !== nextValue));
+    const isSelected = category.some((item) => normalizeFilterValue(item) === normalizeFilterValue(nextValue));
+    if (normalizeFilterValue(nextValue) === 'couples' && !isSelected) {
+      setShowCouplesAgeGate(true);
+      if (window.innerWidth < 768) {
+        setShowFilter(false);
+      }
+      return;
+    }
+
+    if (isSelected) {
+      setCategory(prev => prev.filter(item => normalizeFilterValue(item) !== normalizeFilterValue(nextValue)));
     } else {
       setCategory(prev => [...prev, nextValue]);
     }
@@ -105,6 +115,15 @@ const Collection = () => {
     // Sirf mobile screens par filter auto-close hoga
     if (window.innerWidth < 768) {
       setShowFilter(false);
+    }
+  };
+
+  const handleCouplesAgeGateResponse = (isAdult) => {
+    setShowCouplesAgeGate(false);
+    if (isAdult) {
+      setCategory((prev) => prev.some((item) => normalizeFilterValue(item) === 'couples')
+        ? prev
+        : [...prev, categories.find((item) => normalizeFilterValue(item) === 'couples') || 'Couples']);
     }
   };
 
@@ -187,7 +206,7 @@ const Collection = () => {
       const data = await response.json();
       if (data.success) {
         setProductTypes(data.productTypes || []);
-        setCategories(data.productCategories || ['Men', 'Women', 'Kids']);
+        setCategories(data.productCategories || ['Men', 'Women', 'Kids', 'Couples']);
       }
     } catch (error) {
       console.log(error);
@@ -301,6 +320,37 @@ const Collection = () => {
   };
 
   return (
+    <>
+    {showCouplesAgeGate && (
+      <div className='fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4' role='presentation'>
+        <section
+          role='dialog'
+          aria-modal='true'
+          aria-labelledby='couples-age-gate-title'
+          className='w-full max-w-md rounded-2xl bg-white p-6 text-center shadow-2xl dark:bg-slate-900'
+        >
+          <h2 id='couples-age-gate-title' className='text-lg font-semibold text-gray-900 dark:text-white'>
+            Are you 18 or older?
+          </h2>
+          <div className='mt-5 flex justify-center gap-3'>
+            <button
+              type='button'
+              onClick={() => handleCouplesAgeGateResponse(true)}
+              className='rounded-lg bg-black px-6 py-2.5 text-sm font-semibold text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-slate-200'
+            >
+              Yes
+            </button>
+            <button
+              type='button'
+              onClick={() => handleCouplesAgeGateResponse(false)}
+              className='rounded-lg border border-gray-300 px-6 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800'
+            >
+              No
+            </button>
+          </div>
+        </section>
+      </div>
+    )}
     <div className='flex flex-col md:flex-row gap-6 md:gap-10 pt-8 border-t border-gray-100 max-w-7xl mx-auto px-4 sm:px-6 transition-all duration-300 dark:border-slate-800'>
 
       {/* Sidebar Filter Options */}
@@ -347,7 +397,7 @@ const Collection = () => {
                       className='mt-0.5 h-4 w-4 flex-shrink-0 rounded border-gray-300 text-black focus:ring-black cursor-pointer accent-black dark:accent-white'
                       type="checkbox" 
                       value={cat} 
-                      checked={category.includes(cat)}
+                      checked={category.some((item) => normalizeFilterValue(item) === normalizeFilterValue(cat))}
                       onChange={toggleCategory} 
                     />
                     <span className='min-w-0 flex-1 break-words leading-snug group-hover:text-gray-900 transition-colors dark:group-hover:text-white'>{cat}</span>
@@ -532,6 +582,7 @@ const Collection = () => {
 
       </div>
     </div>
+    </>
   );
 };
 

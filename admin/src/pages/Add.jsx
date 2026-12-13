@@ -43,7 +43,7 @@ const Add = ({ token }) => {
     const [description, setDescription] = useState('');
     const descriptionEditorRef = useRef(null);
     const [price, setPrice] = useState('');
-    const defaultCategoryOptions = ['Men', 'Women', 'Kids'];
+    const defaultCategoryOptions = ['Men', 'Women', 'Kids', 'Couples'];
     const [category, setCategory] = useState('Men');
     const [categoryOptions, setCategoryOptions] = useState(defaultCategoryOptions);
     const [newCategory, setNewCategory] = useState('');
@@ -141,7 +141,7 @@ const Add = ({ token }) => {
             return;
         }
 
-        if (['Men', 'Women', 'Kids'].includes(categoryName)) {
+        if (['Men', 'Women', 'Kids', 'Couples'].some((name) => name.toLowerCase() === categoryName.toLowerCase())) {
             toast.error('Protected categories cannot be edited.');
             return;
         }
@@ -169,7 +169,7 @@ const Add = ({ token }) => {
     const handleDeleteCategory = async (categoryName) => {
         if (!categoryName) return;
 
-        if (['Men', 'Women', 'Kids'].includes(categoryName)) {
+        if (['Men', 'Women', 'Kids', 'Couples'].some((name) => name.toLowerCase() === categoryName.toLowerCase())) {
             toast.error('Protected categories cannot be deleted.');
             return;
         }
@@ -327,7 +327,8 @@ const Add = ({ token }) => {
     };
 
     const renderOptionList = ({ items, editingKey, editingValue, setEditingValue, onSave, onCancel, onEdit, onRemove, selectedKey, selectedForManagement, setSelectedForManagement, managementType }) => {
-        const isProtected = (name) => ['Men', 'Women', 'Kids'].includes(name);
+        const isProtected = (name) => ['Men', 'Women', 'Kids', 'Couples']
+            .some((protectedName) => protectedName.toLowerCase() === name.toLowerCase());
         
         return (
         <div className="mt-4 space-y-3">

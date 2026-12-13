@@ -145,7 +145,7 @@ const List = ({token}) => {
 
   const [list,setList]= useState([])
   const [productTypes,setProductTypes] = useState([])
-  const [categoryOptions,setCategoryOptions] = useState(['Men','Women','Kids'])
+  const [categoryOptions,setCategoryOptions] = useState(['Men','Women','Kids','Couples'])
   const [selectedType,setSelectedType] = useState('All')
   const [selectedCategory,setSelectedCategory] = useState('All')
   const [currentPage, setCurrentPage] = useState(1)
@@ -171,7 +171,7 @@ const List = ({token}) => {
       const response = await axios.get(backendUrl + '/api/product-type/list')
       if (response.data.success) {
         setProductTypes(response.data.productTypes || [])
-        setCategoryOptions(response.data.productCategories || ['Men', 'Women', 'Kids'])
+        setCategoryOptions(response.data.productCategories || ['Men', 'Women', 'Kids', 'Couples'])
       }
     } catch (error) {
       console.log(error)
