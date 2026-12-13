@@ -18,6 +18,9 @@ const Collection = () => {
   const [productTypes, setProductTypes] = useState([]);
   const [categories, setCategories] = useState(['Men', 'Women', 'Kids', 'Couples']);
   const [showCouplesAgeGate, setShowCouplesAgeGate] = useState(false);
+  const [couplesAgeConfirmed, setCouplesAgeConfirmed] = useState(
+    () => localStorage.getItem('forever_couples_age_confirmed') === 'true'
+  );
   const [currentPage, setCurrentPage] = useState(() => Math.max(1, Number(searchParams.get('page')) || 1));
   const getItemsPerPage = () => {
     if (window.innerWidth < 768) return 20;
@@ -87,7 +90,7 @@ const Collection = () => {
   const toggleCategory = (e) => {
     const nextValue = String(e.target.value || '').trim();
     const isSelected = category.some((item) => normalizeFilterValue(item) === normalizeFilterValue(nextValue));
-    if (normalizeFilterValue(nextValue) === 'couples' && !isSelected) {
+    if (normalizeFilterValue(nextValue) === 'couples' && !isSelected && !couplesAgeConfirmed) {
       setShowCouplesAgeGate(true);
       if (window.innerWidth < 768) {
         setShowFilter(false);
@@ -121,6 +124,8 @@ const Collection = () => {
   const handleCouplesAgeGateResponse = (isAdult) => {
     setShowCouplesAgeGate(false);
     if (isAdult) {
+      localStorage.setItem('forever_couples_age_confirmed', 'true');
+      setCouplesAgeConfirmed(true);
       setCategory((prev) => prev.some((item) => normalizeFilterValue(item) === 'couples')
         ? prev
         : [...prev, categories.find((item) => normalizeFilterValue(item) === 'couples') || 'Couples']);
