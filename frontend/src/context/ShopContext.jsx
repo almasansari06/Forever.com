@@ -68,26 +68,57 @@ const ShopContextProvider = (props) => {
     const language = 'en';
 
     useEffect(() => {
+        let isActive = true;
+        let isFetching = false;
+        let timeoutId;
+        let requestController;
+
         const fetchSiteStatus = async () => {
+            if (!isActive || isFetching || document.visibilityState !== 'visible') {
+                return;
+            }
+
+            isFetching = true;
+            requestController = new AbortController();
             try {
-                const response = await axios.get(`${backendUrl}/api/site/status`);
-                if (response.data.success) {
+                const response = await axios.get(`${backendUrl}/api/site/status`, {
+                    signal: requestController.signal,
+                });
+                if (isActive && response.data.success) {
                     setMaintenanceMode(response.data.maintenanceMode === true);
                 } else {
-                    console.error('Unable to fetch site status:', response.data.message);
+                    if (isActive) {
+                        console.error('Unable to fetch site status:', response.data.message);
+                    }
                 }
             } catch (error) {
-                console.error('Unable to fetch site status:', error.message);
+                if (isActive && error.code !== 'ERR_CANCELED') {
+                    console.error('Unable to fetch site status:', error.message);
+                }
+            } finally {
+                isFetching = false;
+                requestController = null;
+                if (isActive && document.visibilityState === 'visible') {
+                    timeoutId = window.setTimeout(fetchSiteStatus, 2 * 1000);
+                }
             }
         };
 
+        const refreshSiteStatus = () => {
+            window.clearTimeout(timeoutId);
+            fetchSiteStatus();
+        };
+
         fetchSiteStatus();
-        const intervalId = window.setInterval(fetchSiteStatus, 30 * 1000);
-        window.addEventListener('focus', fetchSiteStatus);
+        window.addEventListener('focus', refreshSiteStatus);
+        document.addEventListener('visibilitychange', refreshSiteStatus);
 
         return () => {
-            window.clearInterval(intervalId);
-            window.removeEventListener('focus', fetchSiteStatus);
+            isActive = false;
+            window.clearTimeout(timeoutId);
+            requestController?.abort();
+            window.removeEventListener('focus', refreshSiteStatus);
+            document.removeEventListener('visibilitychange', refreshSiteStatus);
         };
     }, [backendUrl]);
 

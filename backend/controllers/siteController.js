@@ -37,6 +37,7 @@ const getFilterOptions = async () => {
 
 const getSiteStatus = async (req, res) => {
   try {
+    res.set('Cache-Control', 'no-store');
     const settings = await siteSettingsModel.findOne({ key: 'store' });
     res.json({ success: true, maintenanceMode: settings?.maintenanceMode === true });
   } catch (error) {
