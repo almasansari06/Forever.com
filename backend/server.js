@@ -11,6 +11,7 @@ import orderRouter from './routes/orderRoute.js';
 import reviewRouter from './routes/reviewRoute.js';
 import couponRouter from './routes/couponRoute.js';
 import newsletterRouter from './routes/newsletterRoute.js';
+import siteRouter from './routes/siteRoute.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -74,6 +75,7 @@ app.use('/api/order', orderRouter);
 app.use('/api/review', reviewRouter);
 app.use('/api/coupon', couponRouter);
 app.use('/api/newsletter', newsletterRouter);
+app.use('/api/site', siteRouter);
 
 if (!process.env.VERCEL) {
     app.listen(port, () => console.log('Server started on PORT : ' + port));

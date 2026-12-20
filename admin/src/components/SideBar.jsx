@@ -10,6 +10,7 @@ const navItems = [
   { to: '/users', label: 'Users', icon: assets.user_icon },
   { to: '/coupons', label: 'Coupons', icon: assets.tag_icon },
   { to: '/shuffle', label: 'Shuffle', icon: assets.shuffle_icon },
+  { to: '/visibility', label: 'Visibility', icon: assets.tag_icon },
 ]
 
 const Sidebar = () => {

@@ -62,9 +62,34 @@ const ShopContextProvider = (props) => {
         }
     });
     const [products, setProducts] = useState([]);
+    const [maintenanceMode, setMaintenanceMode] = useState(false);
     const [search, setSearch] = useState('');
     const [showSearch, setShowSearch] = useState(false);
     const language = 'en';
+
+    useEffect(() => {
+        const fetchSiteStatus = async () => {
+            try {
+                const response = await axios.get(`${backendUrl}/api/site/status`);
+                if (response.data.success) {
+                    setMaintenanceMode(response.data.maintenanceMode === true);
+                } else {
+                    console.error('Unable to fetch site status:', response.data.message);
+                }
+            } catch (error) {
+                console.error('Unable to fetch site status:', error.message);
+            }
+        };
+
+        fetchSiteStatus();
+        const intervalId = window.setInterval(fetchSiteStatus, 30 * 1000);
+        window.addEventListener('focus', fetchSiteStatus);
+
+        return () => {
+            window.clearInterval(intervalId);
+            window.removeEventListener('focus', fetchSiteStatus);
+        };
+    }, [backendUrl]);
 
     const currencyByCountry = {
         IN: ['INR', 83.5], AE: ['AED', 3.67], SA: ['SAR', 3.75], QA: ['QAR', 3.64],
@@ -358,6 +383,7 @@ const ShopContextProvider = (props) => {
         setCartItems,
         products,
         setProducts,
+        maintenanceMode,
         search,
         setSearch,
         showSearch,

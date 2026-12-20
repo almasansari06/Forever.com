@@ -224,16 +224,22 @@ const Collection = () => {
     const handleProductDataUpdated = () => {
       fetchProductTypes();
     };
-
-    window.addEventListener('products-updated', handleProductDataUpdated);
-    window.addEventListener('storage', (event) => {
+    const handleStorage = (event) => {
       if (event.key === 'products_updated_at') {
         handleProductDataUpdated();
       }
-    });
+    };
+
+    window.addEventListener('products-updated', handleProductDataUpdated);
+    window.addEventListener('storage', handleStorage);
+    window.addEventListener('focus', handleProductDataUpdated);
+    const refreshTimer = window.setInterval(handleProductDataUpdated, 30 * 1000);
 
     return () => {
+      window.clearInterval(refreshTimer);
       window.removeEventListener('products-updated', handleProductDataUpdated);
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener('focus', handleProductDataUpdated);
     };
   }, []);
 

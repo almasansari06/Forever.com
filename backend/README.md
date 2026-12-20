@@ -215,6 +215,15 @@ PUT    /update/:id            - Update product (Admin)
 DELETE /delete/:id            - Delete product (Admin)
 ```
 
+### Site Routes (`/api/site/`)
+```
+GET    /status                - Get public maintenance status
+GET    /admin/settings        - Get maintenance and filter visibility settings (Admin)
+POST   /admin/maintenance     - Enable or disable maintenance mode (Admin)
+POST   /admin/filter-visibility - Hide or show a category or product type (Admin)
+```
+Hidden categories and product types are excluded from storefront filters and product listings.
+
 ### Cart Routes (`/api/cart/`)
 ```
 POST   /add                   - Add to cart (Protected)

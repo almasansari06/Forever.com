@@ -24,7 +24,7 @@ const MyProfile = lazy(() => import('./pages/MyProfile'))
 const Verify = lazy(() => import('./pages/Verify'))
 
 const App = () => {
-  const { theme } = useContext(ShopContext)
+  const { theme, maintenanceMode } = useContext(ShopContext)
   const { pathname } = useLocation()
 
   useEffect(() => {
@@ -46,6 +46,22 @@ const App = () => {
       window.clearTimeout(timeoutId);
     };
   }, [pathname])
+
+  if (maintenanceMode) {
+    return (
+      <main className='flex min-h-screen items-center justify-center bg-gray-50 px-6 text-center text-gray-900 dark:bg-slate-950 dark:text-slate-100'>
+        <section className='max-w-xl'>
+          <div className='mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-3xl dark:bg-amber-900/40' aria-hidden='true'>
+            &#9881;
+          </div>
+          <h1 className='text-3xl font-bold sm:text-4xl'>We’ll Be Back Soon</h1>
+          <p className='mt-4 text-base leading-7 text-gray-600 dark:text-slate-300'>
+            Our website is currently undergoing maintenance. We’re working to improve your experience and will be back shortly. Thank you for your patience.
+          </p>
+        </section>
+      </main>
+    )
+  }
 
   return (
     <div className={`${theme === 'dark' ? 'dark' : ''} min-h-screen bg-gray-50 text-gray-900 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100`}>

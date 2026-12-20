@@ -12,6 +12,23 @@ const normalizeName = (value) => String(value ?? '').trim();
 
 const normalizeFlag = (value) => value === true || value === 'true' || value === 1 || value === '1';
 
+const getHiddenFilters = async () => {
+    const [categories, productTypes] = await Promise.all([
+        productCategoryModel.find({ isVisible: false }).select('name').lean(),
+        productTypeModel.find({ isVisible: false }).select('name').lean(),
+    ]);
+
+    return {
+        categories: new Set(categories.map((item) => normalizeName(item.name).toLowerCase())),
+        productTypes: new Set(productTypes.map((item) => normalizeName(item.name).toLowerCase())),
+    };
+};
+
+const isProductVisible = (product, hiddenFilters) => (
+    !hiddenFilters.categories.has(normalizeName(product.category).toLowerCase())
+    && !hiddenFilters.productTypes.has(normalizeName(product.subCategory).toLowerCase())
+);
+
 const sanitizeProductFlags = (product = {}) => ({
     ...product,
     bestseller: normalizeFlag(product.bestseller),
@@ -125,7 +142,11 @@ const addProduct = async (req, res) => {
 // Function for list all products (for frontend - uses displayOrder from shuffle)
 const listProduct = async (req, res) => {
     try {
-        const products = (await productModel.find({}).sort({ displayOrder: -1, date: -1 })).map((product) => {
+        const [productDocuments, hiddenFilters] = await Promise.all([
+            productModel.find({}).sort({ displayOrder: -1, date: -1 }),
+            getHiddenFilters(),
+        ]);
+        const products = productDocuments.filter((product) => isProductVisible(product, hiddenFilters)).map((product) => {
             const item = sanitizeProductFlags(product.toObject());
             return {
                 ...item,
@@ -213,8 +234,12 @@ const removeProduct = async (req, res) => {
 const singleProduct = async (req, res) => {
     try {
         const { productId } = req.body;
-        const productDocument = await productModel.findById(productId);
+        const [productDocument, hiddenFilters] = await Promise.all([
+            productModel.findById(productId),
+            getHiddenFilters(),
+        ]);
         const product = productDocument
+            && isProductVisible(productDocument, hiddenFilters)
             ? { ...sanitizeProductFlags(productDocument.toObject()), image: normalizeImages(productDocument.image) }
             : null;
         res.json({ success: true, product });
@@ -226,7 +251,10 @@ const singleProduct = async (req, res) => {
 
 const getProductTypes = async (req, res) => {
     try {
-        const typeDocs = await productTypeModel.find({}).sort({ name: 1 });
+        const [typeDocs, hiddenFilters] = await Promise.all([
+            productTypeModel.find({}).sort({ name: 1 }),
+            getHiddenFilters(),
+        ]);
         const typeNames = typeDocs
             .map(item => normalizeName(item.name))
             .filter((value) => value && value.toLowerCase() !== 'other');
@@ -234,6 +262,7 @@ const getProductTypes = async (req, res) => {
         const productTypesFromProducts = await productModel.distinct('subCategory');
         const uniqueTypes = [...new Set([...typeNames, ...productTypesFromProducts.map(normalizeName)])]
             .filter((value) => value && value.toLowerCase() !== 'other')
+            .filter((value) => !hiddenFilters.productTypes.has(value.toLowerCase()))
             .sort((a, b) => a.localeCompare(b));
 
         const categoryDocs = await productCategoryModel.find({}).sort({ name: 1 });
@@ -242,6 +271,7 @@ const getProductTypes = async (req, res) => {
         const categoriesFromDatabase = categoryDocs.map(item => normalizeName(item.name));
         const uniqueCategories = [...new Set([...defaultCategories, ...categoriesFromDatabase, ...productCategoriesFromProducts.map(normalizeName)])]
             .filter((value) => value && value.toLowerCase() !== 'other')
+            .filter((value) => !hiddenFilters.categories.has(value.toLowerCase()))
             .sort((a, b) => a.localeCompare(b));
 
         res.json({ success: true, productTypes: uniqueTypes, productCategories: uniqueCategories });

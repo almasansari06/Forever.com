@@ -16,6 +16,7 @@ const CancelledOrders = lazy(() => import('./pages/CancelledOrders'))
 const Users = lazy(() => import('./pages/Users'))
 const Coupons = lazy(() => import('./pages/Coupons'))
 const Shuffle = lazy(() => import('./pages/Shuffle'))
+const Visibility = lazy(() => import('./pages/Visibility'))
 
 const App = () => {
   const storedToken = localStorage.getItem('token');
@@ -52,6 +53,7 @@ const App = () => {
                       <Route path='/users' element={<Users token={token} />} />
                       <Route path='/coupons' element={<Coupons token={token} />} />
                       <Route path='/shuffle' element={<Shuffle token={token} />} />
+                      <Route path='/visibility' element={<Visibility token={token} />} />
                     </Routes>
                   </Suspense>
                 </main>

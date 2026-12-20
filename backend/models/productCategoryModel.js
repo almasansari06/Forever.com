@@ -7,6 +7,10 @@ const productCategorySchema = new mongoose.Schema({
     unique: true,
     trim: true,
   },
+  isVisible: {
+    type: Boolean,
+    default: true,
+  },
   createdAt: {
     type: Date,
     default: Date.now,
